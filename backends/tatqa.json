@@ -1,0 +1,76 @@
+{
+  "name": "TATQA",
+  "description": "TATQA (Table-and-Text QA) contains questions grounded in semi-structured tables extracted from documents plus short surrounding text passages. Each example pairs a question with one or more table rows (the resolver flattens tables into per-row records) and one or more text passages. Questions may be table-only, text-only, or compositional requiring information from both table rows and text. Answers are typically short spans or numerical values derived from a specific table cell or a text span, and some questions require simple aggregation or reasoning across multiple table rows. Table columns are not fixed across examples and often include year columns, measure suffixes (e.g. _m) and other numeric or categorical columns; the resolver also provides a 'row_index' and a 'question' field on each table row. Typical per-question counts in the runtime view: ~3 table rows and ~2 text passages.",
+  "data_sources": {
+    "table": {
+      "fields": "DYNAMIC - column names vary per question. DO NOT reference any specific table column name (e.g. col_0, col_2, col_2019) in operator instructions, because most questions will not have that column. Each row has a 'question' field (added by the data resolver) that is guaranteed to exist - reference it as {question} when you need a safe placeholder for table operators.",
+      "description": "Flattened table rows. Each row corresponds to one row of the source table and may contain year-columns (e.g. col_2017, col_2018, col_2019), measure-suffixed columns (e.g. col_2019_m) or named columns such as 'domestic'/'international'. The resolver adds a 'question' field (the original question text) and a 'row_index' indicating the row's position within the original table. Typical examples contain ~3 rows per question. Consumers must treat column names as dataset-specific and variable; do not hard-code column names when building operators.",
+      "example_rows": [
+        {
+          "question": "What is the company paid on a cost-plus type contract?",
+          "row_index": "0",
+          "col_0": "Fixed Price",
+          "col_2019": "$  1,452.4",
+          "col_2018": "$  1,146.2",
+          "col_2017": "$  1,036.9"
+        },
+        {
+          "question": "How is the discount rate for domestic plans determined?",
+          "row_index": "0",
+          "col_0": "",
+          "domestic": "September 30,",
+          "col_2": "",
+          "international": "September 30,",
+          "col_4": ""
+        },
+        {
+          "question": "What financial items are listed in the table?",
+          "row_index": "0",
+          "col_0": "Defined contribution schemes",
+          "col_2019_m": "166",
+          "col_2018_m": "178",
+          "col_2017_m": "192"
+        }
+      ]
+    },
+    "text": {
+      "fields": [
+        "doc_id",
+        "text_content",
+        "question"
+      ],
+      "description": "Short document passages or paragraphs surrounding tables. Each row contains a 'doc_id' (opaque identifier for the passage), the 'text_content' (the passage text), and the associated 'question' linking it to the example. There are typically ~2 text passages per question. Text passages often contain explicit statements that corroborate or clarify table values (e.g. definitions, labels, or small factual sentences).",
+      "example_rows": [
+        {
+          "doc_id": "f4ac7069-10a2-47e9-995c-3903293b3d47",
+          "text_content": "Sales by Contract Type: Substantially all of our contracts are fixed-price type contracts. Sales included in Other contract types represent cost plus and time and material type contracts.",
+          "question": "What is the company paid on a cost-plus type contract?"
+        }
+      ]
+    }
+  },
+  "question_types": {
+    "TextQ": {
+      "description": "Questions answerable using the provided text passages only (extractive or short generative answers).",
+      "sources": [
+        "text"
+      ],
+      "count": 7
+    },
+    "TableQ": {
+      "description": "Questions answerable using table row(s) only. May require reading a specific cell, comparing cells, or simple numeric reasoning/aggregation across rows.",
+      "sources": [
+        "table"
+      ],
+      "count": 7
+    },
+    "Compose(TextQ,TableQ)": {
+      "description": "Compositional questions that require combining evidence from both table rows and text passages (e.g. use text to interpret table entries or to supply qualifying information).",
+      "sources": [
+        "table",
+        "text"
+      ],
+      "count": 6
+    }
+  }
+}

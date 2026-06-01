@@ -1,0 +1,94 @@
+{
+  "name": "ManyModalQA",
+  "description": "ManyModalQA is a multimodal question-answering dataset where each sample can include one or more data sources: text passages, images, and tabular rows. Each data row includes a 'question' field that expresses the question to be answered using the provided context. Answers are free-form (short answers or named entities) and the resolver provides the relevant contexts per question. Typical usage: a QA pipeline should select the correct data source(s) (text, image, or table) based on the question and extract or generate the answer. The dataset distinguishes question modalities (ImageQ, TextQ, TableQ) which indicate whether the question primarily requires image, text, or tabular reasoning.",
+  "data_sources": {
+    "text": {
+      "fields": [
+        "doc_id",
+        "text_content",
+        "question"
+      ],
+      "description": "Text passages (typically 1 passage per question). Each row is a text document with a unique doc_id, the full text in text_content, and the question field containing the question for which this passage is provided as context. Use the 'question' field to match the passage to the query; there is usually one text row per sample.",
+      "example_rows": [
+        {
+          "doc_id": "Broch",
+          "text_content": "\nA broch ( /ˈbrɒx/) is an Iron Age drystone hollow-walled structure found in Scotland. Brochs belong to the classification \"complex atlantic roundhouse\" devised by Scottish archaeologists in the 1980s...",
+          "question": "What is the Broch of Mousa near?"
+        }
+      ]
+    },
+    "image": {
+      "fields": [
+        "doc_id",
+        "title",
+        "url",
+        "image_content_b64",
+        "question"
+      ],
+      "description": "Image documents (typically 1 image per question). Each row includes a doc_id, an optional human-readable title, the image URL (when available), and image_content_b64 which contains the raw image bytes encoded in base64. The question field contains the question tied to this image. Use visual understanding (and any visible text in the image) to answer ImageQ items.",
+      "example_rows": [
+        {
+          "doc_id": "image_0",
+          "title": "Broch of Mousa",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Broch_of_Mousa_-_geograph.org.uk_-_2800.jpg/170px-Broch_of_Mousa_-_geograph.org.uk_-_2800.jpg",
+          "image_content_b64": "/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGBg0JCggKDw0QEA8NDw4RExgUERIXEg4PFRwVFxkZGxsbEBQdHx0aHxgaGxr/2wBDAQQFBQYFBgwHBwwaEQ8RGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhr/wAARCAEDAKoD...",
+          "question": "What is the Broch of Mousa near?"
+        }
+      ]
+    },
+    "table": {
+      "fields": "DYNAMIC - column names vary per question. DO NOT reference any specific table column name (e.g. {col1}, {col2}, {col3}) in operator instructions, because most questions will not have that column. Each row has a 'question' field (added by the data resolver) that is guaranteed to exist - reference it as {question} when you need a safe placeholder for table operators.",
+      "description": "Tabular rows with variable schemas depending on the question. The resolver returns multiple rows per question (variable count) and the union of observed column names is dataset-dependent. Important notes: do not assume fixed column names; rely on the provided 'question' field to associate rows with the query. Rows often include an index field (row_index) and other domain-specific columns (team, pld, w, d, l, gf, ga, gd, pts, preceding_station, following_station, etc.). Typical per-question row counts vary (a few to many rows).",
+      "example_rows": [
+        {
+          "question": "What famous talk show host did local cattlemen try to sue in 1998?",
+          "row_index": "0",
+          "city_manager": "Jared Miller (Since February 2017)"
+        },
+        {
+          "question": "How many times did Iran lose?",
+          "row_index": "0",
+          "team": "South Korea",
+          "pld": "3",
+          "w": "2",
+          "d": "1",
+          "l": "0",
+          "gf": "10",
+          "ga": "2",
+          "gd": "+8",
+          "pts": "5"
+        },
+        {
+          "question": "What year will Green Line \"D\" Branch Be Put Into Effect?",
+          "row_index": "0",
+          "preceding_station": "Starting 2021",
+          "mbta": "Starting 2021",
+          "following_station": ""
+        }
+      ]
+    }
+  },
+  "question_types": {
+    "ImageQ": {
+      "description": "Questions that primarily require visual information from the image (may ask about scene content, objects, or text visible in the image).",
+      "sources": [
+        "image"
+      ],
+      "count": 10
+    },
+    "TextQ": {
+      "description": "Questions that can be answered using the provided textual passage(s).",
+      "sources": [
+        "text"
+      ],
+      "count": 5
+    },
+    "TableQ": {
+      "description": "Questions that require reading or aggregating information from tabular rows (sorting, counting, comparing values, etc.).",
+      "sources": [
+        "table"
+      ],
+      "count": 5
+    }
+  }
+}

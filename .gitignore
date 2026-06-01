@@ -1,0 +1,60 @@
+# ============================================================
+# .gitignore for the NL2Pipe paper code release
+# (rename to .gitignore in the new repo)
+# ============================================================
+
+# --- Secrets / credentials (NEVER commit) ---
+.env
+*.env
+**/auth.json
+*secret*
+*.pem
+*token*
+
+# --- Codex CLI tooling: 500MB+ binaries + local auth (contains API key) ---
+.codex_tools/
+
+# --- Python env / bytecode ---
+.venv*/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# --- Datasets (size / licensing — ship a download script instead) ---
+data/
+results/
+
+# --- Run logs & experiment outputs (regenerable; large console dumps) ---
+logs/
+
+# --- Cached crawled docs / images (regenerable; re-fetched on first run) ---
+.doc_cache/
+.examples_cache/
+*_images_cache/
+.image_cache/
+
+# --- Scratch / one-off migration scripts (not part of the method) ---
+_apply_*.py
+dump_ns.py
+show_ns.py
+
+# --- Backups / intermediate artifacts from data cleaning ---
+*.bak
+*.bak_*
+*.bak[0-9]*
+*_bak
+*.netfail_bak
+*.rawdocs_bak
+*.strat58_retired
+*.jsonl.*
+
+# --- Editor / agent / OS cruft ---
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Figures: keep final PDFs if you want; ignore PNG previews ---
+figures/*.png

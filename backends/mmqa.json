@@ -1,0 +1,132 @@
+{
+  "name": "MMQA",
+  "description": "Multimodal machine-reading QA dataset where each question may require evidence from one or more modalities: structured tables, textual passages, and images. Each sample provides a set of table rows (variable columns per question), several text passages, and several images that are associated with the same question. Questions are mostly factoid and require extracting or reasoning over the provided rows/passages/images; answers are typically short factual strings (named entities, numeric values, short phrases) drawn from one or more modalities. The runtime resolver groups modality-specific rows/documents together per question: table_rows (~16 rows per sample), text_docs (10 passages per sample), and image_docs (~14 images per sample). The resolver also includes a 'question' field with the natural-language question in table and document rows so operators can safely reference {question}. The dataset exposes a question_type label indicating whether the question targets text, table, image, or compositions of those.",
+  "data_sources": {
+    "table": {
+      "fields": "DYNAMIC - column names vary per question. DO NOT reference any specific table column name (e.g. {col1}, {col2}, {col3}) in operator instructions, because most questions will not have that column. Each row has a 'question' field (added by the data resolver) that is guaranteed to exist - reference it as {question} when you need a safe placeholder for table operators.",
+      "description": "Structured table rows related to the question. Column names vary by question (examples seen include title, role, year, club, season, league, league_apps, league_goals, cup_apps, cup_goals, continental_apps, continental_goals, total_apps, total_goals, race, distance, track, condition, finish, notes). Typically ~16 rows are provided per question. Use table operators that do not assume fixed column names; rely on the guaranteed 'question' field when necessary.",
+      "example_rows": [
+        {
+          "question": "For which film did Ben Piazza play the role of Mr. Simms?",
+          "row_index": "0",
+          "year": "1957",
+          "title": "A Dangerous Age",
+          "role": "David",
+          "notes": ""
+        },
+        {
+          "question": "What league was the club Tuzla City in for the season Dzenis Beganovic played for them in his career?",
+          "row_index": "0",
+          "club": "Željezničar",
+          "season": "2014–15",
+          "league": "Bosnian Premier League",
+          "league_apps": "8",
+          "league_goals": "4",
+          "cup_apps": "—",
+          "cup_goals": "—",
+          "continental_apps": "—",
+          "continental_goals": "—",
+          "total_apps": "8",
+          "total_goals": "4"
+        },
+        {
+          "question": "What distance was the AP Warrior fast race at the Del Mar Racetrack?",
+          "row_index": "0",
+          "finish": "3rd",
+          "race": "Oak Tree Derby",
+          "distance": "One and One-Eighth Miles (Turf)",
+          "track": "Oak Tree at Santa Anita Park",
+          "condition": "Firm"
+        }
+      ]
+    },
+    "text": {
+      "fields": [
+        "doc_id",
+        "text_content",
+        "question"
+      ],
+      "description": "Text passages (typically encyclopedia-style or article paragraphs) associated with the question. Each row contains a doc_id, the full passage text in text_content, and the shared question string. About 10 passages are provided per question. Use text retrieval and reading operators on text_content to extract or verify answers when the question_type indicates textual evidence is needed.",
+      "example_rows": [
+        {
+          "doc_id": "aead4258a97326ae15999e86d3a8aca1",
+          "text_content": "Thomas Peter Shadyac (born December 11, 1958) is an American director, screenwriter, producer, and author. Shadyac, was the youngest joke-writer ever for comedian Bob Hope, is widely known for writing...",
+          "question": "For which film did Ben Piazza play the role of Mr. Simms?"
+        }
+      ]
+    },
+    "image": {
+      "fields": [
+        "doc_id",
+        "title",
+        "url",
+        "image_content_b64",
+        "question"
+      ],
+      "description": "Images (often page-level images or figures) relevant to the question. Each image row contains a doc_id, a title or caption, the source URL, and base64-encoded image bytes in image_content_b64, plus the shared question. Roughly 14 images are provided per question in the observed samples. Visual evidence may be required alone or combined with table/text evidence for multimodal reasoning.",
+      "example_rows": [
+        {
+          "doc_id": "8b5a40ca458a36fb64a1785297b66fd8",
+          "title": "The Concorde ... Airport '79",
+          "url": "https://en.wikipedia.org/wiki/The_Concorde_..._Airport_'79",
+          "image_content_b64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy...",
+          "question": "For which film did Ben Piazza play the role of Mr. Simms?"
+        }
+      ]
+    }
+  },
+  "question_types": {
+    "Compose(TextQ,TableQ)": {
+      "description": "Composed question requiring evidence from both text passages and table rows (e.g., retrieve a fact from text then relate it to table data).",
+      "sources": [
+        "text",
+        "table"
+      ],
+      "count": 6
+    },
+    "Compose(ImageQ,TableQ)": {
+      "description": "Composed question requiring information from an image and from table rows (visual evidence plus structured data).",
+      "sources": [
+        "image",
+        "table"
+      ],
+      "count": 4
+    },
+    "TableQ": {
+      "description": "Question answered using table rows only (structured data lookup or aggregation).",
+      "sources": [
+        "table"
+      ],
+      "count": 3
+    },
+    "ImageListQ": {
+      "description": "Question that primarily requires inspecting one or more images (a list of images); may require comparing or selecting among images.",
+      "sources": [
+        "image"
+      ],
+      "count": 2
+    },
+    "TextQ": {
+      "description": "Question answered using textual passages only (reading comprehension over text_content).",
+      "sources": [
+        "text"
+      ],
+      "count": 2
+    },
+    "ImageQ": {
+      "description": "Question that requires a single image as the primary evidence source (visual QA).",
+      "sources": [
+        "image"
+      ],
+      "count": 2
+    },
+    "Compare(Compose(TableQ,ImageQ),TableQ)": {
+      "description": "A comparative question that composes a table+image subquestion and compares its result to another table-only subquestion (complex multimodal comparison).",
+      "sources": [
+        "table",
+        "image"
+      ],
+      "count": 1
+    }
+  }
+}

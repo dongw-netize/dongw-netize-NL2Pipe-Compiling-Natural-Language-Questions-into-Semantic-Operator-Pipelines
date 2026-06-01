@@ -1,0 +1,65 @@
+{
+  "name": "HybridQA",
+  "description": "HybridQA contains questions that require reasoning over both semi-structured tables and unstructured text (Wikipedia passages). Each example pairs a natural-language question with a set of table rows (a table) and a collection of textual documents (passages). Answers are typically short factual values (names, dates, numbers, short phrases) that must be found by combining evidence from a table and one or more text passages. Many questions are compositional: they first require extracting or filtering rows from a table and then verifying or refining the result using a supporting text passage (or vice versa). The runtime resolver provides both table rows and text documents; table rows are variable in schema between questions (DYNAMIC), while text documents have a fixed schema.",
+  "data_sources": {
+    "table": {
+      "fields": "DYNAMIC - column names vary per question. DO NOT reference any specific table column name (e.g. player, yards, average) in operator instructions, because most questions will not have that column. Each row has a 'question' field (added by the data resolver) that is guaranteed to exist - reference it as {question} when you need a safe placeholder for table operators.",
+      "description": "Semi-structured table rows extracted from Wikipedia tables. Column names vary between examples; however every row includes a 'question' field and a 'row_index'. Typical tables are represented as ~10-20 rows (many samples show 20 rows). A single question is answered by looking across these rows to find matching entities/values, often combined with text evidence.",
+      "example_rows": [
+        {
+          "question": "What is the middle name of the player with the second most National Football League career rushing yards ?",
+          "row_index": "0",
+          "rank": "1",
+          "player": "Emmitt Smith",
+          "team_s_by_season": "Dallas Cowboys ( 1990 - 2002 ) Arizona Cardinals ( 2003 - 2004 )",
+          "carries": "4,409",
+          "yards": "18,355",
+          "average": "4.2"
+        },
+        {
+          "question": "What was the nickname of the gold medal winner in the men 's heavyweight greco-roman wrestling event of the 1932 Summer Olympics ?",
+          "row_index": "0",
+          "medal": "Gold",
+          "name": "Bertil Rönnmark",
+          "sport": "Shooting",
+          "event": "Men 's 50 metre rifle , prone"
+        },
+        {
+          "question": "The driver who finished in position 4 in the 2004 United States Grand Prix was of what nationality ?",
+          "row_index": "0",
+          "pos": "1",
+          "no": "2",
+          "driver": "Rubens Barrichello",
+          "constructor": "Ferrari",
+          "time": "1:10.223",
+          "gap": "-"
+        }
+      ]
+    },
+    "text": {
+      "fields": [
+        "doc_id",
+        "question",
+        "text_content"
+      ],
+      "description": "Unstructured textual passages (Wikipedia intros or passages) associated with the question. Each row contains a doc_id (title/identifier), the passage text in 'text_content', and a copy of the 'question' field. There are often many candidate passages per question (observed counts vary widely; runtime samples show ranges like ~14–90 passages), which serve as supporting evidence to confirm or disambiguate table findings.",
+      "example_rows": [
+        {
+          "doc_id": "List of National Football League career rushing yards leaders (intro)",
+          "text_content": "This is a list of National Football League running backs by total career rushing yards. This list includes all running backs who have rushed for at least 10,000 yards. Emmitt Smith has held the all-ti...",
+          "question": "What is the middle name of the player with the second most National Football League career rushing yards ?"
+        }
+      ]
+    }
+  },
+  "question_types": {
+    "Compose(TextQ,TableQ)": {
+      "description": "Compositional questions that require combining table lookup/filtering with information from one or more text passages. For example: identify a row/entity in a table (TableQ) and then use a text passage (TextQ) to extract or verify a specific attribute (middle name, nickname, nationality, etc.).",
+      "sources": [
+        "table",
+        "text"
+      ],
+      "count": 20
+    }
+  }
+}

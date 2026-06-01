@@ -1,0 +1,35 @@
+{
+  "name": "HotpotQA",
+  "description": "HotpotQA is a multi-hop question-answering dataset where each question is answered using information distributed across multiple Wikipedia passages. At runtime the pipeline is provided with a set of text passages (typically 10) per question; each passage row contains the passage text, the originating Wikipedia page title (doc_id), and the original question repeated on every row. Questions require combining evidence from multiple passages (multi-hop reasoning). Answers are short free-form text (factoid or yes/no) and may require locating and aggregating facts across two or more passages. The resolver returns 10 text documents per sample in this runtime view.",
+  "data_sources": {
+    "text": {
+      "fields": [
+        "doc_id",
+        "text_content",
+        "question"
+      ],
+      "description": "Wikipedia passages used as context for each question. Each sample provides about 10 passages (rows). doc_id is the Wikipedia page title; text_content is the passage text; question is the same question repeated for every passage row so table-style operators can safely reference {question}. Downstream QA should treat these passages as the context to retrieve and combine evidence from.",
+      "example_rows": [
+        {
+          "doc_id": "Ed Wood (film)",
+          "text_content": "Ed Wood is a 1994 American biographical period comedy-drama film directed and produced by Tim Burton, and starring Johnny Depp as cult filmmaker Ed Wood.  The film concerns the period in Wood's life w...",
+          "question": "Were Scott Derrickson and Ed Wood of the same nationality?"
+        }
+      ]
+    }
+  },
+  "question_types": {
+    "bridge": {
+      "description": "Multi-hop (bridge) questions that require finding an intermediate entity or fact in one passage and using it to locate the answer in another passage.",
+      "sources": [
+        "text"
+      ]
+    },
+    "comparison": {
+      "description": "Comparison questions that require comparing a property (e.g., nationality, dates, counts) of two entities drawn from different passages.",
+      "sources": [
+        "text"
+      ]
+    }
+  }
+}
