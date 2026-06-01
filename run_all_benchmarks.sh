@@ -126,14 +126,14 @@ for i in "${!BENCHMARKS[@]}"; do
 
   log ""
   log "=========================================================="
-  log "[$num/$TOTAL] Starting: benchmarks.$bench    @ $(date +%H:%M:%S)"
+  log "[$num/$TOTAL] Starting: evaluation.benchmarks.$bench    @ $(date +%H:%M:%S)"
   log "=========================================================="
   bench_start=$(date +%s)
 
   # Stop the sweep on any benchmark failure — most failures are systemic
   # (rate limit, auth, OOM, network) and would block all subsequent
   # benchmarks. Fix the issue and resume with START_FROM.
-  "$PYTHON" -m "benchmarks.$bench"
+  "$PYTHON" -m "evaluation.benchmarks.$bench"
   rc=$?
   if [ "$rc" -ne 0 ]; then
     bench_elapsed=$(($(date +%s) - bench_start))

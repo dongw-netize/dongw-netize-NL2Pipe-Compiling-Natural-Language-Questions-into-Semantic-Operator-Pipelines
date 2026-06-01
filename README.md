@@ -34,8 +34,7 @@ NL2Pipe compiles a question in three phases (see Figure 1 in the paper):
 | **[LOTUS](https://github.com/lotus-data/lotus)** | pandas DataFrame extensions | eager | `sem_filter`, `sem_join`, `sem_agg` |
 | **[Nirvana](https://github.com/JunHao-Zhu/nirvana)** | functional API (`nv.ops.*`) | eager | `filter`, `join`, `reduce` |
 
-A new backend is added by implementing the adapter interface in
-[`backends/`](backends/).
+A new backend is added by implementing the adapter interface in [`backends/`](backends/).
 
 ### Baselines
 
@@ -49,18 +48,22 @@ agent). See the paper for details.
 ## Repository layout
 
 ```
-smart_mapper.py            # the 3-phase compiler (Linker / Planner / CodeGen)
-optimizer.py               # mapper entry / orchestration
+method/                    # ── the NL2Pipe compiler (the method) ──
+  smart_mapper.py            # 3-phase compiler (Linker / Planner / CodeGen)
+  optimizer.py               # mapper entry / orchestration
+  pz_compiler.py             # Palimpzest dataflow helpers
+  naive_baseline.py          # official-doc loaders + Naive system prompt
+    lotus_/nirvana_*.py        (reused by the compiler for Phase-C prompts)
+  gen_reference.py           # offline: generate backend reference documents
+  gen_dataset_config.py      # offline: derive dataset configs from raw files
+evaluation/                # ── benchmarks, baselines, analysis ──
+  benchmarks/                # one runnable module per (backend, dataset) cell
+  analysis/                  # scripts that produce the paper's tables & figures
+  codetree_baseline.py       # CodeTree baseline (+ lotus_/nirvana_ variants)
+  codex_baseline.py          # Codex (model) single-shot baseline
+  codex_official_runner.py   # Codex (agent) baseline (drives the Codex CLI)
 backends/                  # per-backend adapters + auto-generated reference docs
   pz/ lutos/ nirvana/        reference_<dataset>.md, configs
-benchmarks/                # one runnable module per (backend, dataset) cell
-naive_baseline.py          # Naive baseline (PZ); lotus_/nirvana_ variants alongside
-codetree_baseline.py       # CodeTree baseline (+ lotus_/nirvana_ variants)
-codex_baseline.py          # Codex (model) single-shot baseline
-codex_official_runner.py   # Codex (agent) baseline (drives the Codex CLI)
-gen_reference.py           # offline: generate backend reference documents
-gen_dataset_config.py      # offline: derive dataset configs from raw files
-analysis/                  # scripts that produce the paper's tables & figures
 run_all_benchmarks.sh      # run all 15 (backend, dataset) cells sequentially
 ```
 
@@ -105,9 +108,9 @@ referenced in `benchmarks/`:
 Run one (backend, dataset) cell:
 
 ```bash
-python -m benchmarks.abacus_mmqa       # Palimpzest × MMQA
-python -m benchmarks.lotus_tatqa       # LOTUS × TAT-QA
-python -m benchmarks.nirvana_hotpotqa  # Nirvana × HotpotQA
+python -m evaluation.benchmarks.abacus_mmqa       # Palimpzest × MMQA
+python -m evaluation.benchmarks.lotus_tatqa       # LOTUS × TAT-QA
+python -m evaluation.benchmarks.nirvana_hotpotqa  # Nirvana × HotpotQA
 ```
 
 Run all 15 cells (resumable):
@@ -122,7 +125,7 @@ Each run writes per-question results to
 
 ### Codex (agent) baseline
 
-`codex_official_runner.py` drives the official OpenAI Codex CLI as an agentic
+`evaluation/codex_official_runner.py` drives the official OpenAI Codex CLI as an agentic
 baseline. It additionally requires the Codex CLI binary on `PATH`
 (`export CODEX_BIN=$(which codex)`) and its own auth. See the file's docstring.
 
@@ -130,12 +133,12 @@ baseline. It additionally requires the Codex CLI binary on `PATH`
 
 ## Reproducing the tables and figures
 
-Once the benchmark checkpoints exist, the scripts in [`analysis/`](analysis/)
+Once the benchmark checkpoints exist, the scripts in [`evaluation/analysis/`](evaluation/analysis/)
 regenerate the paper's tables and figures, e.g.:
 
 ```bash
-python analysis/make_table_efficiency_final.py     # efficiency table
-python analysis/make_pareto_figure_new_codex.py    # quality–cost figure
+python -m evaluation.analysis.make_table_efficiency_final     # efficiency table
+python -m evaluation.analysis.make_pareto_figure_new_codex    # quality–cost figure
 ```
 
 ---
@@ -143,8 +146,8 @@ python analysis/make_pareto_figure_new_codex.py    # quality–cost figure
 ## Offline bootstrap (one-time per backend × dataset)
 
 ```bash
-python gen_dataset_config.py    # derive the dataset config from raw files
-python gen_reference.py         # generate the Phase-C reference documents
+python -m method.gen_dataset_config    # derive the dataset config from raw files
+python -m method.gen_reference         # generate the Phase-C reference documents
 ```
 
 The generated `backends/*/reference_<dataset>.md` files are checked in, so this
